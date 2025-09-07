@@ -1,0 +1,47 @@
+# ==============================
+# Safe Websites for Port Scanning
+# ==============================
+
+1. scanme.nmap.org
+   - Official Nmap test host.
+   - Open ports: typically 22 (SSH), 80 (HTTP).
+
+2. testphp.vulnweb.com
+   - Deliberately vulnerable test site by Acunetix.
+   - Services: HTTP/HTTPS.
+
+3. ports.yougetsignal.com
+   - Free online port checking service.
+
+4. Localhost (127.0.0.1)
+   - Run your own services for scanning practice.
+   - Example: `python -m http.server 8080`.
+
+5. Metasploitable VM (via Vulnhub)
+   - Intentionally vulnerable VM for practice.
+   - Safe for local scanning in a lab setup.
+
+6. Vulnhub.com Machines
+   - Downloadable VMs designed for penetration testing practice.
+
+# NOTE: Only scan systems you own or that are explicitly marked as safe for testing.
+
+# ==============================
+# Common Ports and Services
+# ==============================
+
+21   - FTP (File Transfer Protocol)
+22   - SSH (Secure Shell)
+23   - Telnet
+25   - SMTP (Mail)
+53   - DNS
+80   - HTTP (Web)
+110  - POP3 (Mail)
+143  - IMAP (Mail)
+443  - HTTPS (Secure Web)
+3306 - MySQL
+3389 - RDP (Remote Desktop)
+5432 - PostgreSQL
+5900 - VNC
+6379 - Redis
+8080 - HTTP-Alt / Web servers
