@@ -2,16 +2,14 @@ import socket
 import threading
 from queue import Queue
 
-target = 'scanme.nmap.org'   # can be hostname or IP
+target = 'scanme.nmap.org'
 queue = Queue()
 
-# Results
 open_ports = []
 closed_ports = []
 filtered_ports = []
 
 def resolve_target(target):
-    """Convert hostname to IP, and IP to hostname if possible."""
     try:
         ip = socket.gethostbyname(target)
     except socket.gaierror:
@@ -27,7 +25,7 @@ def resolve_target(target):
 
 def portscan(ip, port):
     s = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
-    s.settimeout(1)  # adjust timeout if needed
+    s.settimeout(1)
     try:
         s.connect((ip, port))
         s.close()
@@ -37,8 +35,13 @@ def portscan(ip, port):
     except ConnectionRefusedError:
         return "closed"
     except OSError:
-        # Other network issues (treat as filtered)
         return "filtered"
+
+def get_service(port):
+    try:
+        return socket.getservbyport(port)
+    except OSError:
+        return "unknown"
 
 def fill_queue(port_list):
     for port in port_list:
@@ -49,7 +52,8 @@ def worker(ip):
         port = queue.get()
         status = portscan(ip, port)
         if status == "open":
-            open_ports.append(port)
+            service = get_service(port)
+            open_ports.append((port, service))
         elif status == "closed":
             closed_ports.append(port)
         elif status == "filtered":
@@ -64,13 +68,13 @@ if __name__ == "__main__":
     port_list = range(1, 1025)
     fill_queue(port_list)
 
-    thread_list = []
+    threads = []
     for _ in range(50):
         thread = threading.Thread(target=worker, args=(ip,))
-        thread_list.append(thread)
+        threads.append(thread)
         thread.start()
 
-    for thread in thread_list:
+    for thread in threads:
         thread.join()
 
     print("\n===== Scan Report =====")
@@ -78,7 +82,11 @@ if __name__ == "__main__":
     print(f"Resolved IP  : {ip}")
     if hostname:
         print(f"Reverse DNS  : {hostname}")
-    print()
-    print("Open ports    :", open_ports if open_ports else "None")
-    print("Closed ports  :", closed_ports[:10], "...")  # print only first 10
+    print("\nOpen ports:")
+    if open_ports:
+        for port, service in sorted(open_ports):
+            print(f"  {port:<5} {service}")
+    else:
+        print("  None")
+    print("\nClosed ports  :", closed_ports[:10], "...")
     print("Filtered ports:", filtered_ports if filtered_ports else "None")
