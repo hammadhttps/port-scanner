@@ -21,8 +21,25 @@ def fill_queue(port_list):
     for port in port_list:
         queue.put(port)
 
+def worker():
+    while not queue.empty():
+        port = queue.get()
+        if portscan(port):
+            open_ports.append(port)
+        queue.task_done()
+        
     
 if __name__ == "__main__":
-    for port in range(1, 1025):
-        if portscan(port):
-            print(f"Port {port} is open")
+    port_list = range(1, 1025)
+    fill_queue(port_list)
+    
+    thread_list = []
+    for t in range(100):
+        thread = threading.Thread(target=worker)
+        thread_list.append(thread)
+        thread.start()
+        
+    for thread in thread_list:
+        thread.join()
+        
+    print("Open ports:", open_ports)
